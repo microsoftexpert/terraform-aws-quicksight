@@ -1,4 +1,4 @@
-# tf-mod-aws-quicksight — SCOPE
+# terraform-aws-quicksight — SCOPE
 
 Composite (aggregation-flavored) module for Amazon QuickSight — the **largest
 resource count in the Casey's AWS gap-closure catalog at 25 resource types**
@@ -67,14 +67,14 @@ tiered, per the authoring brief for this module:
   `data_sources[*].parameters.<connector>` connection details — by host/ARN,
   never created by this module.
 - VPC/subnet/security-group IDs consumed by `vpc_connections[*]` — from
-  `tf-mod-aws-vpc` / `tf-mod-aws-security-group`.
+  `terraform-aws-vpc` / `terraform-aws-security-group`.
 - IAM role ARNs consumed by `vpc_connections[*].role_arn`,
   `data_sources[*].parameters.{athena,s3}.role_arn`, and
-  `iam_policy_assignments[*].policy_arn` — from `tf-mod-aws-iam-role` /
-  `tf-mod-aws-iam-policy`.
-- KMS key ARNs consumed by `key_registration` — from `tf-mod-aws-kms`.
+  `iam_policy_assignments[*].policy_arn` — from `terraform-aws-iam-role` /
+  `terraform-aws-iam-policy`.
+- KMS key ARNs consumed by `key_registration` — from `terraform-aws-kms`.
 - Secrets Manager secret ARNs consumed by `data_sources[*].credentials.secret_arn`
-  — from `tf-mod-aws-secrets-manager`.
+  — from `terraform-aws-secrets-manager`.
 - IAM Identity Center / Active Directory instances referenced by
   `account_subscription.iam_identity_center_instance_arn` /
   `active_directory_name` / `directory_id` — provisioned outside this module.
@@ -85,13 +85,13 @@ tiered, per the authoring brief for this module:
 
 | Input | Type | Source module |
 |---|---|---|
-| `vpc_connections[*].subnet_ids` | `list(string)` | `tf-mod-aws-vpc` |
-| `vpc_connections[*].security_group_ids` | `list(string)` | `tf-mod-aws-security-group` |
-| `vpc_connections[*].role_arn` | `string` (IAM ARN) | `tf-mod-aws-iam-role` |
-| `data_sources[*].parameters.s3.role_arn` / `.athena.role_arn` | `string` (IAM ARN) | `tf-mod-aws-iam-role` |
-| `data_sources[*].credentials.secret_arn` | `string` (Secrets Manager ARN) | `tf-mod-aws-secrets-manager` |
-| `iam_policy_assignments[*].policy_arn` | `string` (IAM ARN) | `tf-mod-aws-iam-policy` |
-| `key_registration.key_registration[*].key_arn` | `string` (KMS ARN) | `tf-mod-aws-kms` |
+| `vpc_connections[*].subnet_ids` | `list(string)` | `terraform-aws-vpc` |
+| `vpc_connections[*].security_group_ids` | `list(string)` | `terraform-aws-security-group` |
+| `vpc_connections[*].role_arn` | `string` (IAM ARN) | `terraform-aws-iam-role` |
+| `data_sources[*].parameters.s3.role_arn` / `.athena.role_arn` | `string` (IAM ARN) | `terraform-aws-iam-role` |
+| `data_sources[*].credentials.secret_arn` | `string` (Secrets Manager ARN) | `terraform-aws-secrets-manager` |
+| `iam_policy_assignments[*].policy_arn` | `string` (IAM ARN) | `terraform-aws-iam-policy` |
+| `key_registration.key_registration[*].key_arn` | `string` (KMS ARN) | `terraform-aws-kms` |
 | `data_sets[*].physical_table_map[*].*.data_source_arn` | `string` | this module's own `data_source_arns` output, or an external data source |
 | `data_sets[*].row_level_permission_data_set.arn` | `string` | this module's own `data_set_arns` output (an RLS-rules data set, `use_as = "RLS_RULES"`) |
 | `analyses`/`dashboards`/`templates`[*].source_entity.*.arn | `string` | this module's own `analysis_arns` / `template_arns` outputs, or an external asset |
@@ -240,7 +240,7 @@ runs under the caller-supplied `role_arn`, not an AWS-managed role.
 | Posture | Default | Opt-out |
 |---|---|---|
 | SSL on data source connections | `ssl_properties.disable_ssl = false` when `ssl_properties` is set at all; omitting `ssl_properties` leaves the AWS default (enabled) | Set `disable_ssl = true` only for sources that cannot terminate TLS, with a documented exception |
-| Private connectivity for data sources | `vpc_connection_key` recommended for any source carrying NPI, routing through `tf-mod-aws-vpc` private subnets instead of the public internet | Omit `vpc_connection_key` to use the public internet path |
+| Private connectivity for data sources | `vpc_connection_key` recommended for any source carrying NPI, routing through `terraform-aws-vpc` private subnets instead of the public internet | Omit `vpc_connection_key` to use the public internet path |
 | Row-level security | `row_level_permission_data_set` recommended on every data set with member-identifiable rows | Omit — no RLS enforced (document the exception) |
 | Column-level security | `column_level_permission_rules` recommended on every data set with financial/NPI columns | Omit — no CLS enforced |
 | Account IP allow-listing | `ip_restriction.enabled = true` recommended for any account serving NPI dashboards | Omit `var.ip_restriction` (module does not manage it) or set `enabled = false` |
@@ -251,12 +251,12 @@ runs under the caller-supplied `role_arn`, not an AWS-managed role.
 
 ## Design decisions
 
-- **Aggregation over composite-with-keystone**: unlike `tf-mod-aws-vpc` or
-  `tf-mod-aws-rds`, QuickSight has no resource that structurally "owns" the
+- **Aggregation over composite-with-keystone**: unlike `terraform-aws-vpc` or
+  `terraform-aws-rds`, QuickSight has no resource that structurally "owns" the
   others (a data set doesn't own its data source; a dashboard doesn't own its
   template). Every collection is therefore a peer, role-named `for_each` map,
   consistent with the aggregation pattern this module suite establishes for
-  `tf-mod-aws-security-group`-style children but applied at the whole-module
+  `terraform-aws-security-group`-style children but applied at the whole-module
   level here because there is no true parent at all.
 - **`source_entity`-only authoring, not raw `definition`**: see the
   transparency note at the top of this file. This is a deliberate, bounded

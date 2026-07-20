@@ -38,18 +38,18 @@ Whether it's a star, a professional connection, or a coffee, every gesture helps
 
 ```mermaid
 flowchart LR
- VPC["tf-mod-aws-vpc"] --> VPCCONN["vpc_connections"]
- SG["tf-mod-aws-security-group"] --> VPCCONN
- IAMROLE["tf-mod-aws-iam-role"] --> VPCCONN
+ VPC["terraform-aws-vpc"] --> VPCCONN["vpc_connections"]
+ SG["terraform-aws-security-group"] --> VPCCONN
+ IAMROLE["terraform-aws-iam-role"] --> VPCCONN
  IAMROLE --> DS["data_sources"]
- IAMPOLICY["tf-mod-aws-iam-policy"] --> IPA["iam_policy_assignments"]
- KMS["tf-mod-aws-kms"] --> KEYREG["key_registration"]
- SECRETS["tf-mod-aws-secrets-manager"] --> DS
- RDS["tf-mod-aws-rds / tf-mod-aws-rds-aurora"] -.->|connection params| DS
- REDSHIFT["tf-mod-aws-redshift"] -.->|connection params| DS
- S3["tf-mod-aws-s3-bucket"] -.->|manifest / source| DS
+ IAMPOLICY["terraform-aws-iam-policy"] --> IPA["iam_policy_assignments"]
+ KMS["terraform-aws-kms"] --> KEYREG["key_registration"]
+ SECRETS["terraform-aws-secrets-manager"] --> DS
+ RDS["terraform-aws-rds / terraform-aws-rds-aurora"] -.->|connection params| DS
+ REDSHIFT["terraform-aws-redshift"] -.->|connection params| DS
+ S3["terraform-aws-s3-bucket"] -.->|manifest / source| DS
 
- subgraph QS["tf-mod-aws-quicksight"]
+ subgraph QS["terraform-aws-quicksight"]
  DS --> DSET["data_sets"]
  VPCCONN --> DS
  DSET --> ANALYSIS["analyses"]
@@ -164,7 +164,7 @@ No service-linked role is auto-created by any resource in this module.
 ## 📁 Module Structure
 
 ```
-tf-mod-aws-quicksight/
+terraform-aws-quicksight/
 ├── providers.tf
 ├── variables.tf
 ├── main.tf
@@ -179,7 +179,7 @@ tf-mod-aws-quicksight/
 
 ```hcl
 module "quicksight" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-quicksight?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-quicksight?ref=v1.0.0"
 
   vpc_connections = {
     core = {
@@ -243,13 +243,13 @@ module "quicksight" {
 
 | Input | Type | Source module |
 |---|---|---|
-| `vpc_connections[*].subnet_ids` | `list(string)` | `tf-mod-aws-vpc` |
-| `vpc_connections[*].security_group_ids` | `list(string)` | `tf-mod-aws-security-group` |
-| `vpc_connections[*].role_arn` | `string` | `tf-mod-aws-iam-role` |
-| `data_sources[*].parameters.{s3,athena}.role_arn` | `string` | `tf-mod-aws-iam-role` |
-| `data_sources[*].credentials.secret_arn` | `string` | `tf-mod-aws-secrets-manager` |
-| `iam_policy_assignments[*].policy_arn` | `string` | `tf-mod-aws-iam-policy` |
-| `key_registration.key_registration[*].key_arn` | `string` | `tf-mod-aws-kms` |
+| `vpc_connections[*].subnet_ids` | `list(string)` | `terraform-aws-vpc` |
+| `vpc_connections[*].security_group_ids` | `list(string)` | `terraform-aws-security-group` |
+| `vpc_connections[*].role_arn` | `string` | `terraform-aws-iam-role` |
+| `data_sources[*].parameters.{s3,athena}.role_arn` | `string` | `terraform-aws-iam-role` |
+| `data_sources[*].credentials.secret_arn` | `string` | `terraform-aws-secrets-manager` |
+| `iam_policy_assignments[*].policy_arn` | `string` | `terraform-aws-iam-policy` |
+| `key_registration.key_registration[*].key_arn` | `string` | `terraform-aws-kms` |
 
 ### Emits
 
@@ -277,7 +277,7 @@ gotcha, are in `SCOPE.md`.
 
 ```hcl
 module "quicksight" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-quicksight?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-quicksight?ref=v1.0.0"
 
   data_sources = {
     csv_uploads = {
@@ -537,7 +537,7 @@ ingestions = {
 # }
 
 module "quicksight" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-quicksight?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-quicksight?ref=v1.0.0"
 
   tags = {
     Environment = "prod"
@@ -653,12 +653,12 @@ import {
 
 ```hcl
 module "vpc" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-vpc?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-vpc?ref=v1.0.0"
   #...
 }
 
 module "quicksight_vpc_role" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-iam-role?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-iam-role?ref=v1.0.0"
   name   = "quicksight-vpc-connection-role"
   assume_role_policy = {
     statements = [{
@@ -669,12 +669,12 @@ module "quicksight_vpc_role" {
 }
 
 module "rds" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-rds?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-rds?ref=v1.0.0"
   #...
 }
 
 module "quicksight" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-quicksight?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-quicksight?ref=v1.0.0"
 
   vpc_connections = {
     core = {
@@ -794,7 +794,7 @@ output — every collection emits its own ARN/id/tags_all map instead.
 ## 🚀 Runbook
 
 ```powershell
-cd tf-mod-aws-quicksight
+cd terraform-aws-quicksight
 terraform init -backend=false
 terraform validate
 terraform fmt -check

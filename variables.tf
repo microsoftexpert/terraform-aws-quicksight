@@ -1,7 +1,7 @@
 ###############################################################################
 # Module shape
 #
-# tf-mod-aws-quicksight is an AGGREGATION-flavored composite: QuickSight has no
+# terraform-aws-quicksight is an AGGREGATION-flavored composite: QuickSight has no
 # single dominant keystone resource the way aws_vpc.this or aws_db_instance.this
 # anchor other composites. aws_quicksight_data_source is the closest thing to a
 # keystone for typical usage (nearly every other resource ultimately traces back
@@ -170,7 +170,7 @@ EOT
 variable "iam_policy_assignments" {
  description = <<EOT
 Map of IAM policy assignments keyed by a stable name — attaches an IAM policy
-(from tf-mod-aws-iam-policy) to a set of QuickSight users/groups, gating which
+(from terraform-aws-iam-policy) to a set of QuickSight users/groups, gating which
 QuickSight-native IAM actions those identities may perform.
 
  - assignment_name: (Optional) Name of the assignment. Defaults to the map key.
@@ -335,10 +335,10 @@ var.data_sources[*].vpc_connection_key.
  - vpc_id: (Required, informational) VPC ID this connection reaches into
  (consumed by the caller for planning; not a direct resource argument —
  subnet_ids/security_group_ids below carry the actual API arguments).
- - subnet_ids: (Required) Subnet IDs (>= 2 recommended for AZ redundancy) from tf-mod-aws-vpc.
- - security_group_ids: (Required) Security group IDs from tf-mod-aws-security-group. Must allow
+ - subnet_ids: (Required) Subnet IDs (>= 2 recommended for AZ redundancy) from terraform-aws-vpc.
+ - security_group_ids: (Required) Security group IDs from terraform-aws-security-group. Must allow
  outbound to the target data source's port.
- - role_arn: (Required) IAM role ARN (from tf-mod-aws-iam-role) that QuickSight assumes to
+ - role_arn: (Required) IAM role ARN (from terraform-aws-iam-role) that QuickSight assumes to
  create/manage the ENIs for this connection. Trust policy must allow
  quicksight.amazonaws.com; permissions policy needs ec2:CreateNetworkInterface,
  ec2:ModifyNetworkInterfaceAttribute, ec2:DeleteNetworkInterface,
@@ -388,7 +388,7 @@ plan-time lifecycle precondition (see main.tf) to catch that earlier.
  - parameters: (Required) Exactly one connection-parameter sub-object set (see below).
  - credentials: (Optional) { copy_source_arn | credential_pair { username, password } |
  secret_arn } — exactly one, if set. SECURE POSTURE: prefer secret_arn
- (Secrets Manager, wire from tf-mod-aws-secrets-manager) over
+ (Secrets Manager, wire from terraform-aws-secrets-manager) over
  credential_pair — a credential_pair password is plaintext in this
  module's variables and in Terraform state.
  - permissions: (Optional) List of { actions, principal } resource-permission grants
@@ -1383,7 +1383,7 @@ variable "key_registration" {
 Optional (0 or 1) list of customer-managed KMS keys registered for QuickSight's
 use encrypting SPICE data sets and other account resources. Null (default)
 means QuickSight uses AWS-owned keys (no CMK auditability). regulated-industry workloads
-should register a CMK (wire from tf-mod-aws-kms) so key access is auditable via
+should register a CMK (wire from terraform-aws-kms) so key access is auditable via
 CloudTrail and independently revocable. Destroying this resource clears ALL CMK
 registrations, reverting the account to AWS-owned keys.
 
